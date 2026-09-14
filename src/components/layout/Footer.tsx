@@ -6,6 +6,7 @@ import { Instagram, Facebook } from '@/components/ui/BrandIcons';
 
 export const Footer: React.FC = () => {
     const email = import.meta.env.VITE_CONTACT_EMAIL;
+    const instagram = import.meta.env.VITE_INSTAGRAM;
 
     return (
         <footer className="bg-secondary text-secondary-foreground py-12 md:py-16 mt-20">
@@ -21,7 +22,7 @@ export const Footer: React.FC = () => {
                             Cinematic video production and photography for forward-thinking brands and creators in Calgary, AB.
                         </p>
                         <div className="flex items-center gap-4">
-                            <a href="https://www.instagram.com/eye.of.ntg" target="_blank" rel="noopener noreferrer" className="p-2 bg-background rounded-full hover:bg-accent hover:text-accent-foreground transition-colors" aria-label="Instagram">
+                            <a href={instagram} target="_blank" rel="noopener noreferrer" className="p-2 bg-background rounded-full hover:bg-accent hover:text-accent-foreground transition-colors" aria-label="Instagram">
                                 <Instagram className="w-5 h-5" />
                             </a>
                             <a href="https://www.facebook.com/eye.of.ntg" target="_blank" rel="noopener noreferrer" className="p-2 bg-background rounded-full hover:bg-accent hover:text-accent-foreground transition-colors" aria-label="Facebook">

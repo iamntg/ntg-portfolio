@@ -6,6 +6,8 @@ import { scrollToSection } from '@/utils/scroll';
 import { Instagram } from '@/components/ui/BrandIcons';
 
 export const About: React.FC = () => {
+    const instagram = import.meta.env.VITE_INSTAGRAM;
+
     return (
         <Section id="about">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -42,7 +44,7 @@ export const About: React.FC = () => {
 
                     <div className="flex flex-col sm:flex-row gap-4">
                         <Button size="lg" onClick={(e) => scrollToSection(e, '#contact')}>Let's Work Together</Button>
-                        <Button variant="outline" size="lg" onClick={() => window.open('https://instagram.com/eye.of.ntg', '_blank')}>
+                        <Button variant="outline" size="lg" onClick={() => window.open(instagram, '_blank')}>
                             <Instagram className="w-5 h-5 mr-2" />
                             Instagram DM
                         </Button>

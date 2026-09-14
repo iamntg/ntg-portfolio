@@ -6,6 +6,8 @@ import { Instagram } from '@/components/ui/BrandIcons';
 import { submitContactForm, type ContactFormData } from '@/services/contact';
 
 export const Contact: React.FC = () => {
+    const instagram = import.meta.env.VITE_INSTAGRAM;
+
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
@@ -48,11 +50,11 @@ export const Contact: React.FC = () => {
                     </div>
 
                     <div className="space-y-4">
-                        <a href="https://instagram.com/eye.of.ntg" target="_blank" rel="noreferrer" className="flex items-center gap-4 p-4 rounded-xl bg-background hover:bg-accent transition-colors group">
+                        <a href={instagram} target="_blank" rel="noreferrer" className="flex items-center gap-4 p-4 rounded-xl bg-background hover:bg-accent transition-colors group">
                             <Instagram className="w-6 h-6 text-muted-foreground group-hover:text-foreground" />
                             <div>
                                 <p className="font-medium text-sm">DM on Instagram</p>
-                                <p className="text-xs text-muted-foreground">@eye.of.ntg</p>
+                                <p className="text-xs text-muted-foreground">@nebulatic.studio</p>
                             </div>
                         </a>
                     </div>

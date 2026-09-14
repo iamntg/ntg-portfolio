@@ -5,6 +5,8 @@ import { InstagramCarouselGrid } from '../photography/InstagramCarouselGrid';
 import { Button } from '../ui/Button';
 
 export const PhotographySection: React.FC = () => {
+    const instagram = import.meta.env.VITE_INSTAGRAM;
+
     return (
         <Section id="photography" className="bg-background relative pt-16">
             <div className="mb-12 max-w-4xl mx-auto text-center">
@@ -28,7 +30,7 @@ export const PhotographySection: React.FC = () => {
                         variant="outline"
                         size="lg"
                         className="group rounded-full px-8"
-                        onClick={() => window.open('https://instagram.com/eye.of.ntg', '_blank', 'noopener,noreferrer')}
+                        onClick={() => window.open(instagram, '_blank', 'noopener,noreferrer')}
                     >
                         <Instagram className="mr-2 w-4 h-4" />
                         <span>View more on Instagram</span>
