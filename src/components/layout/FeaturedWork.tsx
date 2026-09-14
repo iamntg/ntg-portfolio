@@ -2,13 +2,120 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Search, Briefcase, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { Section } from './Section';
-import { portfolioWork, WORK_CATEGORIES, type WorkItem, type Category } from '@/data/work';
+import { portfolioWork, WORK_CATEGORIES, getThumbnailUrl, type WorkItem, type Category } from '@/data/work';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { VideoEmbed } from '@/components/media/VideoEmbed';
 import { OptimizedImage } from '@/components/ui/OptimizedImage';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { MobileFilterSheet } from '@/components/work/MobileFilterSheet';
+
+/**
+ * Modal body for a single work item.
+ *
+ * Vertical (9:16) pieces get a split layout — player on one side, copy on the
+ * other — because a full-width 9:16 frame leaves huge black gutters and pushes
+ * the copy off-screen. Horizontal pieces keep the original stacked layout.
+ * Both collapse to a single column below `md`, media first.
+ */
+const WorkDetail: React.FC<{ work: WorkItem }> = ({ work }) => {
+    const isVertical = work.orientation === 'vertical';
+
+    // Vertical media is sized from its height on desktop so the column hugs the
+    // frame; on mobile it goes full-width and the aspect box sets the height.
+    const verticalBox = 'w-full aspect-[9/16] md:w-auto md:h-[78vh] flex-shrink-0';
+    const horizontalBox = 'w-full h-[60vh] md:h-[80vh] border-b border-border';
+
+    const media = (
+        <>
+            {work.media.type === 'mp4' && (
+                <div className={`bg-black ${isVertical ? verticalBox : horizontalBox}`}>
+                    <video
+                        src={work.media.src}
+                        controls
+                        autoPlay
+                        className="w-full h-full object-contain"
+                    />
+                </div>
+            )}
+
+            {work.media.type === 'youtube' && (
+                <VideoEmbed
+                    media={work.media}
+                    orientation={work.orientation}
+                    title={work.title}
+                    fillHeight={isVertical}
+                />
+            )}
+
+            {work.media.type === 'image' && (
+                <div className={`bg-black flex items-center justify-center ${isVertical ? verticalBox : horizontalBox}`}>
+                    <OptimizedImage
+                        src={work.media.src || getThumbnailUrl(work)}
+                        alt={work.media.alt || work.title}
+                        loading="eager"
+                        fetchPriority="high"
+                        className="object-contain"
+                        showSkeleton={false}
+                    />
+                </div>
+            )}
+        </>
+    );
+
+    const details = (
+        <>
+            <div className={`flex flex-wrap items-center gap-3 ${isVertical ? 'mb-5' : 'mb-8'}`}>
+                <span className="px-4 py-1.5 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest border border-primary/20">
+                    {work.category}
+                </span>
+                <span className="text-muted-foreground text-sm font-medium">
+                    {work.year} — {work.brand || 'Nebulatic'}
+                </span>
+            </div>
+
+            <h2 className={`font-heading font-black tracking-tighter ${isVertical ? 'text-2xl lg:text-3xl mb-6' : 'text-4xl md:text-6xl mb-8'}`}>
+                {work.title}
+            </h2>
+
+            <div>
+                <h4 className="text-sm font-black uppercase tracking-widest mb-3 opacity-50">Overview</h4>
+                <p className={`text-muted-foreground leading-relaxed ${isVertical ? 'text-base' : 'text-xl text-balance'}`}>
+                    {work.description}
+                </p>
+            </div>
+        </>
+    );
+
+    if (isVertical) {
+        return (
+            // Media first in the DOM: reads left-to-right on desktop and puts the
+            // video on top when the row collapses to a column on mobile.
+            <div className="flex flex-col md:flex-row">
+                <div className="flex shrink-0 items-center justify-center bg-black">
+                    {media}
+                </div>
+                {/* Fixed-width sidebar so the player keeps the majority of the panel. */}
+                <div className="w-full md:w-[320px] lg:w-[360px] shrink-0 md:h-[88vh] md:overflow-y-auto no-scrollbar">
+                    {/* min-h-full + justify-center centres short copy against the tall
+                        player, but yields to normal top-aligned scrolling if it overflows. */}
+                    <div className="p-8 md:p-9 md:min-h-full md:flex md:flex-col md:justify-center">
+                        {details}
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex flex-col h-full overflow-y-auto no-scrollbar">
+            {media}
+            <div className="p-8 md:p-12 max-w-4xl mx-auto w-full">
+                {details}
+            </div>
+        </div>
+    );
+};
 
 export const FeaturedWork: React.FC = () => {
     const [activeCategory, setActiveCategory] = useState<Category>('All');
@@ -143,7 +250,7 @@ export const FeaturedWork: React.FC = () => {
                         >
                             <div className="relative aspect-[4/5] overflow-hidden bg-muted">
                                 <OptimizedImage
-                                    src={project.thumbnailUrl}
+                                    src={getThumbnailUrl(project)}
                                     alt={project.title}
                                     aspectRatio="4/5"
                                     loading="lazy"
@@ -166,9 +273,6 @@ export const FeaturedWork: React.FC = () => {
                                 <div className="flex items-center gap-3 mb-4">
                                     <span className="text-[10px] uppercase tracking-[0.2em] font-black text-primary bg-primary/5 px-2.5 py-1 rounded">
                                         {project.category}
-                                    </span>
-                                    <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground">
-                                        {project.tags?.join('|')}
                                     </span>
                                 </div>
                                 <h3 className="text-2xl font-heading font-black mb-3 group-hover:text-primary transition-colors duration-300 line-clamp-1">
@@ -200,9 +304,9 @@ export const FeaturedWork: React.FC = () => {
                                 More works are available on request, won't be able to post here due to brand guidelines.
                             </p>
                             <div className="mt-8">
-                                <Button 
-                                    variant="outline" 
-                                    size="sm" 
+                                <Button
+                                    variant="outline"
+                                    size="sm"
                                     className="rounded-full border-primary/20 hover:bg-primary/5"
                                     onClick={() => {
                                         const contactSection = document.getElementById('contact');
@@ -276,78 +380,11 @@ export const FeaturedWork: React.FC = () => {
             <Modal
                 isOpen={!!selectedWork}
                 onClose={() => setSelectedWork(null)}
+                panelClassName={selectedWork?.orientation === 'vertical'
+                    ? 'max-w-lg md:w-auto md:max-w-[95vw]'
+                    : 'max-w-4xl'}
             >
-                {selectedWork && (
-                    <div className="flex flex-col h-full overflow-y-auto no-scrollbar">
-                        {/* Media Section */}
-                        {selectedWork.media.type === 'mp4' && (
-                            <div className="w-full h-[60vh] md:h-[80vh] bg-black border-b border-border">
-                                <video
-                                    src={selectedWork.media.src}
-                                    controls
-                                    autoPlay
-                                    className="w-full h-full object-contain"
-                                />
-                            </div>
-                        )}
-
-                        {selectedWork.media.type === 'youtube' && (
-                            <VideoEmbed
-                                media={selectedWork.media}
-                                orientation={selectedWork.orientation}
-                                title={selectedWork.title}
-                            />
-                        )}
-
-                        {selectedWork.media.type === 'image' && (
-                            <div className="w-full h-[60vh] md:h-[80vh] bg-black border-b border-border flex items-center justify-center">
-                                <OptimizedImage
-                                    src={selectedWork.media.src || selectedWork.thumbnailUrl}
-                                    alt={selectedWork.media.alt || selectedWork.title}
-                                    loading="eager"
-                                    fetchPriority="high"
-                                    className="object-contain"
-                                    showSkeleton={false}
-                                />
-                            </div>
-                        )}
-
-                        <div className="p-8 md:p-12 max-w-4xl mx-auto w-full">
-                            <div className="flex flex-wrap items-center gap-4 mb-8">
-                                <span className="px-4 py-1.5 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest border border-primary/20">
-                                    {selectedWork.category}
-                                </span>
-                                <span className="text-muted-foreground text-sm font-medium">
-                                    {selectedWork.year} — {selectedWork.brand || 'Nebulatic'}
-                                </span>
-                            </div>
-
-                            <h2 className="text-4xl md:text-6xl font-heading font-black mb-8 tracking-tighter">
-                                {selectedWork.title}
-                            </h2>
-
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-                                <div className="md:col-span-2">
-                                    <h4 className="text-sm font-black uppercase tracking-widest mb-4 opacity-50">Overview</h4>
-                                    <p className="text-xl text-muted-foreground leading-relaxed text-balance">
-                                        {selectedWork.description}
-                                    </p>
-                                </div>
-                                <div>
-                                    <h4 className="text-sm font-black uppercase tracking-widest mb-4 opacity-50">Focus Area</h4>
-                                    <ul className="space-y-3">
-                                        {selectedWork.tags?.map(tag => (
-                                            <li key={tag} className="flex items-center gap-3 text-foreground font-bold italic">
-                                                <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                                                {tag}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                )}
+                {selectedWork && <WorkDetail work={selectedWork} />}
             </Modal>
         </Section>
     );

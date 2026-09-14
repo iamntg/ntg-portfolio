@@ -18,7 +18,7 @@ export const About: React.FC = () => {
                         alt="Nitheesh"
                         className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-8">
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent flex items-end p-8 pt-24">
                         <div className="text-white">
                             <p className="font-heading font-bold text-2xl">Nitheesh (NTG)</p>
                             <p className="opacity-90">Videographer & Content Creator</p>

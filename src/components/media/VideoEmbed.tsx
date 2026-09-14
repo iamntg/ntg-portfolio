@@ -1,16 +1,22 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play } from 'lucide-react';
-import type { WorkItem } from '../../data/work';
+import { youtubeThumbnail, type WorkItem } from '../../data/work';
 import { OptimizedImage } from '../ui/OptimizedImage';
 
 interface VideoEmbedProps {
     media: WorkItem['media'];
     orientation: WorkItem['orientation'];
     title: string;
+    /**
+     * Size a vertical player from the available height rather than the width.
+     * Used by the side-by-side modal layout so the 9:16 frame decides how wide
+     * its column is — otherwise a full-width column pillarboxes it in black.
+     */
+    fillHeight?: boolean;
 }
 
-export const VideoEmbed: React.FC<VideoEmbedProps> = ({ media, orientation, title }) => {
+export const VideoEmbed: React.FC<VideoEmbedProps> = ({ media, orientation, title, fillHeight = false }) => {
     const [isPlayed, setIsPlayed] = useState(false);
 
     // Fallback if media is an image
@@ -27,14 +33,20 @@ export const VideoEmbed: React.FC<VideoEmbedProps> = ({ media, orientation, titl
         );
     }
 
+    const verticalClasses = fillHeight
+        // Height-driven: the aspect box derives its own width, so the column hugs
+        // the frame on desktop. Mobile still goes full-width, where that reads best.
+        ? "relative w-full aspect-[9/16] md:w-auto md:h-[88vh] overflow-hidden bg-black flex-shrink-0"
+        : "relative w-full max-w-[420px] mx-auto overflow-hidden bg-black aspect-[9/16] max-h-[80vh] flex-shrink-0";
+
     const containerClasses = orientation === 'vertical'
-        ? "relative w-full max-w-[420px] mx-auto overflow-hidden bg-black aspect-[9/16] max-h-[80vh] flex-shrink-0"
+        ? verticalClasses
         : "relative w-full overflow-hidden bg-black aspect-video flex-shrink-0";
 
     const handlePlay = () => setIsPlayed(true);
 
     return (
-        <div className={`flex items-center justify-center w-full bg-black flex-1 relative ${orientation === 'vertical' ? 'max-h-[80vh]' : ''}`}>
+        <div className={`flex items-center justify-center w-full bg-black flex-1 relative ${orientation === 'vertical' && !fillHeight ? 'max-h-[80vh]' : ''}`}>
             <div className={containerClasses}>
                 {media.type === 'youtube' && (
                     <AnimatePresence mode="wait">
@@ -48,7 +60,7 @@ export const VideoEmbed: React.FC<VideoEmbedProps> = ({ media, orientation, titl
                                 onClick={handlePlay}
                             >
                                 <OptimizedImage
-                                    src={`https://img.youtube.com/vi/${media.id}/maxresdefault.jpg`}
+                                    src={youtubeThumbnail(media.id, orientation)}
                                     alt={`Video preview for ${title}`}
                                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                     showSkeleton={true}

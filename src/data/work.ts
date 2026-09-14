@@ -21,9 +21,9 @@ import donHoney from '@/assets/portfolio-imgs/donHoney.jpg';
 
 export const WORK_CATEGORIES = [
     "All",
-    "Intimate Events",
     "Events & Festivals",
     "Creative / Model Work",
+    "Dance Videos",
     "YouTube & Cinematic",
     "Brand Campaigns"
 ] as const;
@@ -38,13 +38,44 @@ export interface WorkItem {
     brand?: string;
     year?: string;
     description?: string;
-    tags?: string[];
-    thumbnailUrl: string;
+    /**
+     * Local grid thumbnail. Optional — omit it for YouTube items and the
+     * still is pulled straight from YouTube instead (see getThumbnailUrl).
+     */
+    thumbnailUrl?: string;
     orientation: Orientation;
     media:
     | { type: "youtube"; id: string }
     | { type: "mp4"; src: string; poster?: string }
     | { type: "image"; src: string; alt?: string };
+}
+
+/**
+ * YouTube's own still for a video.
+ *
+ * Shorts must use `oar2.jpg` (the original-aspect-ratio frame, a true 9:16
+ * image). `maxresdefault.jpg` always comes back 1280x720, so a vertical video
+ * arrives pillarboxed and any object-cover crop throws away most of the frame.
+ * Widescreen uploads use `maxresdefault.jpg` as usual.
+ */
+export function youtubeThumbnail(id: string, orientation: Orientation): string {
+    return orientation === "vertical"
+        ? `https://i.ytimg.com/vi/${id}/oar2.jpg`
+        : `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+}
+
+/** Grid thumbnail for a work item: the local asset when there is one, else YouTube's. */
+export function getThumbnailUrl(item: WorkItem): string {
+    if (item.thumbnailUrl) return item.thumbnailUrl;
+
+    switch (item.media.type) {
+        case "youtube":
+            return youtubeThumbnail(item.media.id, item.orientation);
+        case "image":
+            return item.media.src;
+        case "mp4":
+            return item.media.poster ?? "";
+    }
 }
 
 // Wherever this is displayed, label it "Brands featured in campaigns I've shot" —
@@ -67,7 +98,6 @@ export const portfolioWork: WorkItem[] = [
         brand: "Self",
         year: "2023",
         description: "High-energy event recap capturing the sights, sounds, and excitement of the Greatest Outdoor Show on Earth.",
-        tags: ["YouTube"],
         thumbnailUrl: stampedeVThumb,
         orientation: "vertical",
         media: {
@@ -84,7 +114,6 @@ export const portfolioWork: WorkItem[] = [
         description: "A creative event hosted by Canon Canada x Socality for photographers and videographers to showcase their work.",
         thumbnailUrl: socalityThumb,
         orientation: "vertical",
-        tags: ["IG Reel"],
         media: {
             type: "youtube",
             id: "iCkywsCNR3k"
@@ -99,7 +128,6 @@ export const portfolioWork: WorkItem[] = [
         description: "Moody, neon lit model shoot focusing on city lights.",
         thumbnailUrl: breezyThumb,
         orientation: "vertical",
-        tags: ["IG Reel"],
         media: {
             type: "youtube",
             id: "9wnLMJIo8Hs"
@@ -114,7 +142,6 @@ export const portfolioWork: WorkItem[] = [
         description: "A recap of the Calgary Expo, showcasing the best cosplays and moments from the event.",
         thumbnailUrl: expoThumb,
         orientation: "vertical",
-        tags: ["IG Reel"],
         media: {
             type: "youtube",
             id: "odX7MSitVXY"
@@ -129,7 +156,6 @@ export const portfolioWork: WorkItem[] = [
         description: "A recap of the Chinook Blast | Winter Festival, showcasing the best moments from the event.",
         thumbnailUrl: chinookThumb,
         orientation: "vertical",
-        tags: ["IG Reel"],
         media: {
             type: "youtube",
             id: "MF4LoAL88-0"
@@ -200,7 +226,6 @@ export const portfolioWork: WorkItem[] = [
         description: "Moody, shoot during dusk",
         thumbnailUrl: duskyThumb,
         orientation: "vertical",
-        tags: ["IG Reel"],
         media: {
             type: "youtube",
             id: "lhxsGc99CYU"
@@ -209,16 +234,131 @@ export const portfolioWork: WorkItem[] = [
     {
         id: "19",
         title: "Gender Reveal",
-        category: "Intimate Events",
+        category: "Events & Festivals",
         brand: "Don & Honey",
         year: "2026",
         description: "Intimate event of a group of friends, celebrating a gender reveal of the first baby",
         thumbnailUrl: donHoney,
         orientation: "horizontal",
-        tags: ["Youtube"],
         media: {
             type: "youtube",
             id: "DD1ChcZffjE"
+        }
+    },
+    {
+        id: "20",
+        title: "Shot on Canon | Carnival After Dark",
+        category: "YouTube & Cinematic",
+        brand: "Nebulatic",
+        year: "2026",
+        description: "Night cinematography on the Calgary Stampede midway — neon ride light, long lenses, and a grade built around deep blue hour.",
+        orientation: "horizontal",
+        media: {
+            type: "youtube",
+            id: "r1Jsa6CBwQU"
+        }
+    },
+    {
+        id: "21",
+        title: "Tulips of Fraser Valley | British Columbia",
+        category: "YouTube & Cinematic",
+        brand: "Nebulatic",
+        year: "2026",
+        description: "A spring trip through British Columbia's tulip fields, shot at golden hour with the snow-capped peaks sitting behind the colour.",
+        orientation: "horizontal",
+        media: {
+            type: "youtube",
+            id: "L4arcPt13FE"
+        }
+    },
+    {
+        id: "22",
+        title: "Batman Branded Specs",
+        category: "Brand Campaigns",
+        year: "2026",
+        description: "Low-key product lighting study on a Batman collectible — one hard key, a deep red wash, and slow push-ins. Cut as a branded short.",
+        orientation: "vertical",
+        media: {
+            type: "youtube",
+            id: "_ErWwcxMrEQ"
+        }
+    },
+    {
+        id: "23",
+        title: "Elamma Tulasi | An Interlude",
+        category: "Dance Videos",
+        brand: "Urban Krithys",
+        year: "2026",
+        description: "Portrait-led studio interlude — teal rim light against a black backdrop, held on a single sustained take.",
+        orientation: "vertical",
+        media: {
+            type: "youtube",
+            id: "cR4TFDesdZE"
+        }
+    },
+    {
+        id: "24",
+        title: "Chennai Senthamizh",
+        category: "Dance Videos",
+        brand: "Urban Krithys",
+        year: "2026",
+        description: "Handheld two-dancer piece shot on open parkland under soft overcast Calgary light.",
+        orientation: "vertical",
+        media: {
+            type: "youtube",
+            id: "baKXyxkRuSg"
+        }
+    },
+    {
+        id: "25",
+        title: "Unnai Kaanadhu Naan | Dance Cover",
+        category: "Dance Videos",
+        brand: "Urban Krithys",
+        year: "2026",
+        description: "Silhouette study lit through a fabric scrim, so the choreography reads purely as shape and movement.",
+        orientation: "vertical",
+        media: {
+            type: "youtube",
+            id: "8wUZcyNaHKg"
+        }
+    },
+    {
+        id: "26",
+        title: "Pavazhamalli",
+        category: "Dance Videos",
+        brand: "Urban Krithys",
+        year: "2026",
+        description: "Warm-lit studio duet on a draped backdrop, framed to keep both dancers full-length in vertical.",
+        orientation: "vertical",
+        media: {
+            type: "youtube",
+            id: "6qqkrK0I8G0"
+        }
+    },
+    {
+        id: "27",
+        title: "Narumugaye | Dance Cover",
+        category: "Dance Videos",
+        brand: "Urban Krithys",
+        year: "2024",
+        description: "Longer-form outdoor cover of the AR Rahman track, shot in a lilac grove at golden hour. Featuring Aparna & Durga.",
+        orientation: "horizontal",
+        media: {
+            type: "youtube",
+            id: "fy4C5p2fSVs"
+        }
+    },
+    {
+        id: "28",
+        title: "Magudi Magudi",
+        category: "Dance Videos",
+        brand: "Urban Krithys",
+        year: "2026",
+        description: "Street cover against the glass facades of downtown Calgary — wide, close, and moving with the dancers.",
+        orientation: "vertical",
+        media: {
+            type: "youtube",
+            id: "XWqOyqdPWoY"
         }
     },
 ];

@@ -77,7 +77,7 @@ interface OptimizedImageProps extends React.ImgHTMLAttributes<HTMLImageElement> 
      * Set to "eager" for LCP / hero images.
      */
     loading?: 'lazy' | 'eager';
-    /** fetchpriority hint forwarded to the underlying <img>. */
+    /** fetchPriority hint forwarded to the underlying <img>. */
     fetchPriority?: 'high' | 'low' | 'auto';
 }
 
@@ -107,8 +107,7 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
         src,
         alt,
         loading,
-        // @ts-expect-error – fetchpriority is a valid HTML attr, React types lag
-        fetchpriority: fetchPriority,
+        fetchPriority,
         decoding: 'async',
         width: intrinsicWidth,
         height: intrinsicHeight,
