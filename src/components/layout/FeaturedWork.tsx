@@ -286,7 +286,7 @@ export const FeaturedWork: React.FC = () => {
                     ))}
 
                     {/* Extra Card for Brand Campaigns */}
-                    {activeCategory === 'Brand Campaigns' && searchQuery === '' && (
+                    {activeCategory === 'Brand Ad Campaigns' && searchQuery === '' && (
                         <motion.div
                             key="brand-campaigns-more"
                             layout

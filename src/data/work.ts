@@ -25,7 +25,7 @@ export const WORK_CATEGORIES = [
     "Creative / Model Work",
     "Dance Videos",
     "YouTube & Cinematic",
-    "Brand Campaigns"
+    "Brand Ad Campaigns"
 ] as const;
 
 export type Category = (typeof WORK_CATEGORIES)[number];
@@ -90,7 +90,22 @@ export const brands = [
     "Kohinoor Jewellers"
 ];
 
+// Grid order follows this array (FeaturedWork only filters, never sorts), so the
+// first entry here is the first tile in "All" and in its own category.
 export const portfolioWork: WorkItem[] = [
+    {
+        id: "29",
+        title: "Etihad | First Flight to Calgary",
+        category: "Events & Festivals",
+        brand: "AbsoluteXM",
+        year: "2026",
+        description: "Event coverage of Etihad Airways' inaugural Calgary landing — the arrival, the ceremony, and the guests on the ground.",
+        orientation: "horizontal",
+        media: {
+            type: "youtube",
+            id: "_jYSObSMrVU"
+        }
+    },
     {
         id: "9",
         title: "Calgary Stampede Highlights",
@@ -274,7 +289,7 @@ export const portfolioWork: WorkItem[] = [
     {
         id: "22",
         title: "Batman Branded Specs",
-        category: "Brand Campaigns",
+        category: "Brand Ad Campaigns",
         year: "2026",
         description: "Low-key product lighting study on a Batman collectible — one hard key, a deep red wash, and slow push-ins. Cut as a branded short.",
         orientation: "vertical",
